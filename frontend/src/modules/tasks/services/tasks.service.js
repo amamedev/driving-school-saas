@@ -44,6 +44,7 @@ const tasksService = {
 
     return data;
   },
+
   // Actualiza tarea
   updateTask: async (token, taskID, editedtask) => {
     const response = await fetch(`${API_URL}/tasks/${taskID}`, {
@@ -64,7 +65,30 @@ const tasksService = {
 
     return data;
   },
-  // Eliminar tarea
+
+  // Eliminar tareas
+  deleteTasks: async (token, selectedTasks) => {
+    const response = await fetch(`${API_URL}/tasks/delete`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(selectedTasks),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const error = new Error(data.message);
+      error.status = response.status;
+      throw error;
+    }
+
+    return data;
+  },
+
+  // Eliminar una sola tarea
   deleteTask: async (token, taskID) => {
     const response = await fetch(`${API_URL}/tasks/${taskID}`, {
       method: "DELETE",

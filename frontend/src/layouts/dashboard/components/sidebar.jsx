@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, CheckSquare, BarChart3 } from "lucide-react";
+import { Home, CheckSquare } from "lucide-react";
 
 const Sidebar = () => {
   return (
@@ -42,21 +42,6 @@ const Sidebar = () => {
         >
           <CheckSquare size={22} />
           Tareas
-        </NavLink>
-
-        {/* INFORMES */}
-        <NavLink
-          to="/dashboard/reports"
-          className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-2 rounded-lg ${
-              isActive
-                ? "text-[var(--accent)] font-semibold"
-                : "text-[var(--bg)] hover:text-[var(--accent)]"
-            }`
-          }
-        >
-          <BarChart3 size={22} />
-          Informes
         </NavLink>
       </nav>
     </aside>

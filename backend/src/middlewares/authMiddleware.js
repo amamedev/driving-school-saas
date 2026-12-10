@@ -2,7 +2,6 @@ import { adminClient, authClient } from "#infra/database/supabaseClients.js";
 import { z } from "zod";
 
 const authMiddleware = async (req, res, next) => {
-  console.log(req);
   const token = req.headers.authorization?.split(" ")[1];
 
   // Validación del token

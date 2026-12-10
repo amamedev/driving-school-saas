@@ -98,8 +98,8 @@ const ticketService = {
   },
 
   // Lógica para eliminar todos los tickets
-  deleteTasks: async () => {
-    const tasks = await taskRepository.deleteTasks();
+  deleteTasks: async (ids) => {
+    const tasks = await taskRepository.deleteTasks(ids);
     if (!tasks) {
       throw new HttpError(404, "No se encontraron tareas para eliminar");
     }

@@ -95,16 +95,18 @@ const ticketRepository = {
   },
 
   // Eliminar todos los tasks
-  deleteTasks: async () => {
-    try {
-      const { data, error } = await adminClient
-        .from("tasks")
-        .delete()
-        .eq("id", "*");
-      return data;
-    } catch (error) {
-      throw new Error("Error al eliminar tareas: " + error.message);
+  deleteTasks: async (ids) => {
+    const { data, error } = await adminClient
+      .from("tasks")
+      .delete()
+      .in("id", ids)
+      .select();
+
+    if (error) {
+      throw new HttpError(500, error.message);
     }
+
+    return data;
   },
 
   // Eliminar ticket por id

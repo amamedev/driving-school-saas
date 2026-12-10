@@ -88,14 +88,12 @@ const taskController = {
   // Eliminar todos los tickets
   deleteTasks: async (req, res, next) => {
     try {
-      const deletedTasks = await taskService.deleteTasks();
+      const ids = req.validatedBody;
+      await taskService.deleteTasks(ids);
       res.status(200).json({
         status: 200,
         message: "Se han eliminado todas las tareas",
         success: true,
-        data: {
-          tasks: deletedTasks,
-        },
       });
     } catch (error) {
       next(error);

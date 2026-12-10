@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const taskSchema = z.object({
+export const createTaskSchema = z.object({
   title: z
     .string()
     .trim()

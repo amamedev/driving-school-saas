@@ -59,22 +59,6 @@ const Sidebar = () => {
           Informes
         </NavLink>
       </nav>
-
-      {/* USER SECTION */}
-      <div className="p-4 flex items-center gap-3">
-        {/* AVATAR */}
-        <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-semibold text-[var(--bg)]">
-          JP
-        </div>
-
-        {/* USER INFO */}
-        <div className="flex flex-col text-left">
-          <span className="text-sm font-semibold text-[var(--bg)]">
-            Juan Pérez
-          </span>
-          <span className="text-xs text-[var(--bg)]">Administrador</span>
-        </div>
-      </div>
     </aside>
   );
 };

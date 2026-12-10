@@ -65,7 +65,12 @@ const ReportsPage = () => {
 
   const getTasks = async () => {
     try {
-      const fetchData = await tasksService.getTasks(token, page, limit);
+      const fetchData = await tasksService.getTasks(
+        token,
+        page,
+        limit,
+        filters,
+      );
       const tasks = fetchData?.data?.tasks || [];
       const getPagination = fetchData?.data?.pagination || [];
       setTasks(tasks);
@@ -73,8 +78,6 @@ const ReportsPage = () => {
       handlePages(getPagination);
     } catch (error) {
       errorHandler(error.status);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -84,17 +87,16 @@ const ReportsPage = () => {
           HEADER / FILTROS
           ========================= */}
       <header className="bg-white p-5 rounded-lg shadow space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800"> Informes </h1>
-          <p className="text-gray-500">Filtra y exporta los datos de tareas</p>
+        <div className="w-full flex flex-col items-start">
+          <h1 className="text-2xl font-bold text-gray-800">Informes</h1>
+          <p className="text-gray-500">
+            Filtra, exporta o importa los datos de tareas
+          </p>
         </div>
         {/* FILTROS */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           {/* BUSCADOR */}
           <div className="flex flex-col md:col-span-3">
-            <label htmlFor="search" className="text-sm text-gray-600 mb-1">
-              Buscar
-            </label>
             <input
               id="search"
               type="search"
@@ -107,7 +109,10 @@ const ReportsPage = () => {
           </div>
           {/* ESTADO */}
           <div className="flex flex-col">
-            <label htmlFor="status" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="status"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Estado
             </label>
             <select
@@ -127,7 +132,10 @@ const ReportsPage = () => {
           </div>
           {/* PRIORIDAD */}
           <div className="flex flex-col">
-            <label htmlFor="priority" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="priority"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Prioridad
             </label>
             <select
@@ -146,7 +154,10 @@ const ReportsPage = () => {
           </div>
           {/* CATEGORÍA */}
           <div className="flex flex-col">
-            <label htmlFor="category" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="category"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Categoría
             </label>
             <select
@@ -164,7 +175,10 @@ const ReportsPage = () => {
           </div>
           {/* ASIGNADO A */}
           <div className="flex flex-col">
-            <label htmlFor="assignedTo" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="assignedTo"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Asignado a
             </label>
             <select
@@ -180,7 +194,10 @@ const ReportsPage = () => {
           </div>
           {/* DESDE */}
           <div className="flex flex-col">
-            <label htmlFor="from" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="from"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Desde
             </label>
             <input
@@ -194,7 +211,10 @@ const ReportsPage = () => {
           </div>
           {/* HASTA */}
           <div className="flex flex-col">
-            <label htmlFor="to" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="to"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Hasta
             </label>
             <input
@@ -208,7 +228,10 @@ const ReportsPage = () => {
           </div>
           {/* ORDENAR POR */}
           <div className="flex flex-col">
-            <label htmlFor="sortBy" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="sortBy"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Ordenar por
             </label>
             <select
@@ -226,7 +249,10 @@ const ReportsPage = () => {
           </div>
           {/* DIRECCIÓN */}
           <div className="flex flex-col">
-            <label htmlFor="sortOrder" className="text-sm text-gray-600 mb-1">
+            <label
+              htmlFor="sortOrder"
+              className="text-sm text-left text-gray-600 mb-1"
+            >
               Orden
             </label>
             <select
@@ -273,7 +299,7 @@ const ReportsPage = () => {
 
         <div className="px-5 py-4 border-b">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex flex-col items-start">
               <h2 className="text-lg font-semibold text-gray-800">
                 Resultados
               </h2>

@@ -120,38 +120,6 @@ const taskController = {
       next(error);
     }
   },
-
-  /**
-   * Importación y exportación de archivos
-   */
-  importTasks: async (req, res, next) => {
-    try {
-      // Procesar el archivo CSV y crear los tickets
-      console.log("Importando tareas...");
-      const importedTasks = await taskService.importTasks(req.file);
-      res.status(200).json({
-        status: 200,
-        message: "Tareas importadas",
-        success: true,
-        importedAt: new Date().toISOString(),
-        data: {
-          tasks: importedTasks,
-        },
-      });
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  // Exportar tareas a CSV
-  exportTasks: async (req, res, next) => {
-    try {
-      const csv = await taskService.exportTasks();
-      res.download(csv);
-    } catch (error) {
-      next(error);
-    }
-  },
 };
 
 export default taskController;

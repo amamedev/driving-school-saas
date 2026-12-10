@@ -1,9 +1,6 @@
 import emitter from "./events/eventBus.js";
 import taskRepository from "./taskRepository.js";
-import fs from "fs";
 import { HttpError } from "#errors/httpErrorHandler.js";
-import { csvToJson, jsonToCsv } from "#utils/importExportCsv.js";
-import path from "path";
 
 /**
  * Service para la lógica del sistema de ticketing
@@ -116,71 +113,6 @@ const ticketService = {
       throw new HttpError(404, "Tarea no encontrada");
     }
     return task;
-  },
-
-  // Lógica para importar tareas desde un archivo
-  importTasks: async (file) => {
-    // Validar que se haya seleccionado un archivo
-    if (!file) {
-      throw new HttpError(400, "No se ha seleccionado ningún archivo");
-    }
-
-    // Validar tipo de archivo
-    if (!file.originalname.endsWith(".csv")) {
-      throw new HttpError(400, "El archivo debe ser un CSV");
-    }
-
-    // Validar que el archivo exista
-    if (!fs.existsSync(file.path)) {
-      throw new HttpError(404, "Archivo no encontrado en el servidor");
-    }
-
-    // Convertir el archivo a JSON
-    let convertCsv;
-    try {
-      convertCsv = await csvToJson(file.path);
-    } catch (error) {
-      throw new HttpError(500, "Error al parsear el archivo");
-    }
-
-    // Validar que se hayan encontrado tickets en el archivo
-    if (convertCsv.length === 0) {
-      throw new HttpError(400, "No se encontraron tareas en el archivo");
-    }
-
-    // Procesar las tareas
-    const processedTasks = await taskPipeline(convertCsv);
-    if (!processedTasks) {
-      throw new HttpError(500, "Error al procesar las tareas");
-    }
-
-    // Importar las tareas
-    let importedTasks;
-    try {
-      importedTasks = await taskRepository.importTasks(processedTasks);
-    } catch (error) {
-      throw new HttpError(500, "Error de base de datos");
-    }
-
-    return importedTasks;
-  },
-
-  // Logica para exportar tareas a CSV
-  exportTasks: async () => {
-    const tasks = await taskRepository.exportTasks();
-    const filename = "export" + Date.now() + ".csv";
-    const filePath = path.join(
-      process.cwd(),
-      "public",
-      "files",
-      "exports",
-      filename,
-    );
-    const csv = await jsonToCsv(tasks, filePath);
-    if (!csv) {
-      throw new HttpError(500, "Error al exportar tareas");
-    }
-    return filePath;
   },
 };
 

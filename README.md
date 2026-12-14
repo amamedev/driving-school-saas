@@ -1,41 +1,52 @@
 # 🚗 Driving School SaaS
 
-SaaS para la gestión interna de una autoescuela, desarrollado como proyecto profesional de portfolio y orientado a resolver necesidades reales de gestión y organización del trabajo.
+SaaS para la gestión interna de una autoescuela, desarrollado como proyecto de portfolio y orientado a resolver necesidades reales de organización y gestión del trabajo.
 
-El proyecto está diseñado con una arquitectura frontend/backend separada, autenticación basada en Supabase y una API REST desarrollada con Node.js y Express.
+La aplicación permite a los administradores organizar las tareas internas de la autoescuela, asignarlas a empleados, establecer prioridades y realizar un seguimiento de su estado.
 
-> 🚧 **Estado:** En desarrollo
+El proyecto está desarrollado con React, Node.js y Express, siguiendo una arquitectura modular y por capas.
 
 ## ✨ Funcionalidades
 
-Actualmente el proyecto está centrado en la gestión interna de tareas y usuarios:
+### 🔐 Autenticación y usuarios
+- Inicio de sesión.
+- Gestión de perfiles de usuario.
+- Roles diferenciados: administrador y empleado.
+- Identificación del usuario autenticado.
+- Autorización de operaciones según el rol y el usuario.
 
-- 🔐 Autenticación de usuarios
-- 👥 Gestión de roles
-  - Administrador
-  - Empleado
+### 📋 Gestión de tareas
+- Crear, consultar, modificar y eliminar tareas.
+- Eliminación múltiple.
+- Asignación de tareas a empleados.
+- Prioridades del 1 al 5.
+- Estados: pendiente, en progreso, en revisión, bloqueada y completada.
+- Clasificación mediante categorías.
+- Descripciones y notas.
+- Filtrado y paginación.
 
-- 📋 Gestión de tareas
-  - Crear y consultar tareas
-  - Modificar tareas
-  - Cambiar estado y prioridad
-  - Asignar tareas a empleados
-  - Categorizar tareas
-  - Añadir notas
+### 👥 Gestión de empleados
+- Consulta de empleados.
+- Gestión de perfiles.
+- Asignación de tareas.
+- Restricción de operaciones según permisos.
 
-- 👤 Gestión de empleados
-- 🗂️ Gestión de categorías
-- 🔎 Búsqueda y filtrado de tareas
-- 📄 Paginación de resultados
-- 🔒 Autorización basada en roles y usuario autenticado
-- ✅ Validación de datos mediante Zod
-- 🛡️ Row Level Security (RLS) en PostgreSQL/Supabase
-- ⚠️ Gestión centralizada de errores
-- 📥 Procesamiento de operaciones asíncronas mediante eventos internos
+### 🗂️ Categorías
+- Consulta de categorías predefinidas.
+- Clasificación de tareas mediante categorías estáticas.
+
+### ⚙️ Backend
+- API REST con Express.
+- Arquitectura modular.
+- Separación Controller / Service / Repository.
+- Validación mediante Zod.
+- Middleware de autenticación.
+- Gestión centralizada de errores.
+- Comunicación interna mediante EventEmitter.
 
 ## 🏗️ Arquitectura
 
-El backend sigue una arquitectura por capas para separar responsabilidades y facilitar el mantenimiento y las pruebas.
+El backend utiliza una arquitectura por capas:
 
 ```text
 Request
@@ -56,93 +67,62 @@ Service
 Repository
    │
    ▼
-PostgreSQL / Supabase
+Database
 ```
 
-### Backend
+Cada capa tiene responsabilidades diferenciadas:
 
-```text
-backend/
-├── src/
-│   ├── infra/
-│   │   ├── database/
-│   │   └── env.js
-│   ├── middlewares/
-│   ├── modules/
-│   │   ├── auth/
-│   │   ├── categories/
-│   │   ├── tasks/
-│   │   └── users/
-│   ├── schemas/
-│   ├── utils/
-│   └── errors/
-├── app.js
-├── server.js
-├── package.json
-└── pnpm-lock.yaml
-```
+- **Router:** define los endpoints.
+- **Middleware:** gestiona autenticación y validación.
+- **Controller:** gestiona las peticiones y respuestas HTTP.
+- **Service:** contiene la lógica de negocio.
+- **Repository:** encapsula el acceso a datos.
 
-El código está organizado por módulos y responsabilidades, evitando concentrar la lógica de negocio en los controladores.
-
-### Frontend
-
-El frontend está desarrollado con React y Vite, utilizando una separación entre páginas, componentes, servicios, hooks y gestión del estado.
-
-```text
-frontend/
-├── src/
-├── package.json
-└── ...
-```
-
-## 🔐 Seguridad
-
-La seguridad es una parte importante de la arquitectura del proyecto.
-
-El sistema diferencia entre:
-
-**Autenticación**
-
-> ¿Quién eres?
-
-**Autorización**
-
-> ¿Qué puedes hacer?
-
-**Reglas de negocio**
-
-> ¿Qué puedes modificar concretamente?
-
-Las decisiones de autorización se realizan en el backend y no dependen de que determinadas opciones estén ocultas en la interfaz.
-
-Por ejemplo, un empleado únicamente puede modificar tareas que estén asignadas a su propio perfil, mientras que un administrador puede gestionar las tareas independientemente de su asignación.
-
-La base de datos utiliza además **Row Level Security (RLS)** para añadir una capa adicional de protección.
+Esta separación permite evolucionar la infraestructura de persistencia sin tener que reescribir la lógica de negocio de la aplicación.
 
 ## 🧰 Stack tecnológico
 
 ### Frontend
-
 - React
 - Vite
 - Tailwind CSS
-- JavaScript / ES6+
+- JavaScript
 
 ### Backend
-
 - Node.js
 - Express
-- REST API
+- JavaScript / ES Modules
 - Zod
-- Supabase
+- EventEmitter
+
+### Persistencia y autenticación
+- Supabase Auth
 - PostgreSQL
+- Row Level Security (RLS)
 
 ### Herramientas
-
 - Git
 - GitHub
 - pnpm
 - Nodemon
+
+## ☁️ Implementación académica en AWS
+
+Como parte del proyecto de despliegue de aplicaciones Node.js de la UNED, se está desarrollando una segunda implementación de Driving School SaaS utilizando una arquitectura serverless sobre AWS.
+
+Esta implementación permite estudiar y demostrar la integración de diferentes servicios cloud:
+
+| Servicio | Responsabilidad |
+|---|---|
+| Amazon Cognito | Autenticación y gestión de identidades |
+| AWS Lambda | Ejecución del backend |
+| API Gateway | Exposición de la API REST |
+| Amazon DynamoDB | Persistencia de datos |
+| Amazon S3 | Alojamiento del frontend |
+
+Esta adaptación tiene carácter académico y permite comparar dos enfoques de infraestructura diferentes para una misma aplicación.
+
+La versión principal del proyecto seguirá utilizando Supabase y PostgreSQL.
 
 ## 📦 Instalación
 
@@ -160,9 +140,16 @@ cd backend
 pnpm install
 ```
 
-Crea un archivo `.env` siguiendo las variables necesarias del proyecto.
+Configura las variables de entorno de Supabase:
 
-Después:
+```env
+PORT=5000
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+Inicia el servidor:
 
 ```bash
 pnpm dev
@@ -170,91 +157,101 @@ pnpm dev
 
 ### Frontend
 
-En otra terminal:
-
 ```bash
 cd frontend
 pnpm install
-```
-
-Configura las variables de entorno necesarias para el frontend y ejecuta:
-
-```bash
 pnpm dev
 ```
 
-> Las variables de entorno reales no están incluidas en el repositorio.
+Las credenciales y variables de entorno deben configurarse localmente y nunca publicarse en el repositorio.
 
-## 🌱 Desarrollo
+## 🌐 API REST
 
-El proyecto se desarrolla mediante ramas de funcionalidad para mantener `main` estable.
-
-Ejemplo:
+Prefijo:
 
 ```text
-main
- │
- └── feature/task-filters
-          │
-          ├── desarrollo
-          ├── pruebas
-          └── documentación
-                   │
-                   ▼
-                 merge
-                   │
-                   ▼
-                  main
+/saas-api/v1
+```
+
+### Autenticación
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/auth/login` | Iniciar sesión |
+| GET | `/auth/me` | Obtener usuario autenticado |
+
+### Tareas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/tasks` | Consultar tareas |
+| GET | `/tasks/:id` | Consultar una tarea |
+| POST | `/tasks` | Crear una tarea |
+| PATCH | `/tasks/:id` | Modificar una tarea |
+| DELETE | `/tasks/:id` | Eliminar una tarea |
+| DELETE | `/tasks` | Eliminar varias tareas |
+| POST | `/tasks/delete` | Eliminación múltiple |
+
+### Usuarios
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/users` | Consultar usuarios |
+
+### Categorías
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/categories` | Consultar categorías |
+
+Las rutas protegidas requieren un token de autenticación mediante:
+
+```http
+Authorization: Bearer <token>
 ```
 
 ## 🧪 Testing
 
-Los tests se incorporan progresivamente, priorizando las reglas de negocio y los casos que puedan provocar problemas de autorización o inconsistencias en los datos.
+La incorporación de pruebas automatizadas forma parte de la evolución del proyecto.
 
-El objetivo no es alcanzar una cobertura artificial del 100 %, sino garantizar el comportamiento de las partes críticas de la aplicación.
+Se priorizarán:
+- Reglas de negocio.
+- Validación de datos.
+- Autorización.
+- Operaciones de persistencia.
+- Gestión de errores.
 
 ## 🚀 Roadmap
 
-El proyecto se encuentra en desarrollo.
-
-Próximos objetivos:
-
-- [ ] Completar el sistema de gestión de tareas
-- [ ] Completar búsqueda y filtros
-- [ ] Completar gestión de empleados
-- [ ] Mejorar cobertura de tests
-- [ ] Finalizar documentación técnica
-- [ ] Despliegue de frontend y backend
-- [ ] Incorporar mejoras basadas en necesidades reales de uso
-
-Las funcionalidades se incorporarán priorizando problemas reales de negocio frente a añadir complejidad innecesaria.
+- [x] Arquitectura modular del backend.
+- [x] Separación Controller / Service / Repository.
+- [x] Autenticación y autorización mediante roles.
+- [x] CRUD de tareas.
+- [x] Asignación de tareas.
+- [x] Validación con Zod.
+- [x] Gestión centralizada de errores.
+- [x] Gestión de categorías.
+- [ ] Completar implementación serverless en AWS para la UNED.
+- [ ] Incorporar pruebas automatizadas.
+- [ ] Documentar las decisiones arquitectónicas y el despliegue.
 
 ## 🎯 Objetivo del proyecto
 
-Este proyecto tiene dos objetivos principales:
+Driving School SaaS busca aplicar buenas prácticas de desarrollo backend en una aplicación funcional, trabajando especialmente:
 
-1. Construir una aplicación SaaS funcional para la gestión interna de una autoescuela.
-2. Aplicar buenas prácticas de desarrollo backend y arquitectura de software en un proyecto real.
+- Diseño de APIs REST.
+- Arquitectura modular y por capas.
+- Separación de responsabilidades.
+- Autenticación y autorización.
+- Validación de datos.
+- Seguridad.
+- Gestión de errores.
+- Persistencia.
+- Comunicación mediante eventos.
+- Testing.
+- Integración de servicios cloud.
 
-El foco está especialmente puesto en:
-
-- Diseño de APIs REST
-- Separación de responsabilidades
-- Arquitectura por capas
-- Autenticación y autorización
-- Validación de datos
-- Seguridad
-- Gestión de errores
-- Persistencia de datos
-- Testing
-- Git y flujo de desarrollo
-- Despliegue
-
-## 📌 Estado del proyecto
-
-Proyecto activo y en desarrollo.
-
-Las funcionalidades y la arquitectura pueden evolucionar a medida que se incorporen nuevos requisitos y necesidades reales de uso.
+El proyecto también permite explorar distintas soluciones de infraestructura, manteniendo separadas la aplicación principal y sus implementaciones académicas.
 
 ---
 

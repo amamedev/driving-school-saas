@@ -1,173 +1,237 @@
 # 🚗 Driving School SaaS
 
-SaaS para la gestión interna de una autoescuela, desarrollado como proyecto de portfolio y orientado a resolver necesidades reales de organización y gestión del trabajo.
+Aplicación SaaS para la gestión interna de una autoescuela. Su objetivo es facilitar la organización del trabajo diario mediante la gestión de tareas, la asignación de responsabilidades y el seguimiento de las actividades de los empleados.
 
-La aplicación permite a los administradores organizar las tareas internas de la autoescuela, asignarlas a empleados, establecer prioridades y realizar un seguimiento de su estado.
+El proyecto está desarrollado con **React, Node.js, Express y Supabase**, siguiendo una arquitectura frontend/backend separada y una organización modular en el servidor.
 
-El proyecto está desarrollado con React, Node.js y Express, siguiendo una arquitectura modular y por capas.
+> **Estado:** proyecto en desarrollo. La funcionalidad principal está centrada en la gestión de tareas, usuarios y categorías.
 
 ## ✨ Funcionalidades
 
 ### 🔐 Autenticación y usuarios
-- Inicio de sesión.
-- Gestión de perfiles de usuario.
-- Roles diferenciados: administrador y empleado.
+
+- Inicio de sesión mediante Supabase Auth.
 - Identificación del usuario autenticado.
-- Autorización de operaciones según el rol y el usuario.
+- Perfiles de usuario asociados a la identidad.
+- Roles diferenciados:
+  - **Administrador**
+  - **Empleado (worker)**
+- Consulta de usuarios restringida al administrador.
 
 ### 📋 Gestión de tareas
-- Crear, consultar, modificar y eliminar tareas.
-- Eliminación múltiple.
-- Asignación de tareas a empleados.
-- Prioridades del 1 al 5.
-- Estados: pendiente, en progreso, en revisión, bloqueada y completada.
-- Clasificación mediante categorías.
-- Descripciones y notas.
-- Filtrado y paginación.
+
+- Crear tareas.
+- Consultar el listado de tareas.
+- Consultar tareas individuales.
+- Modificar tareas existentes.
+- Eliminar tareas individuales.
+- Eliminar varias tareas.
+- Asignar tareas a empleados.
+- Establecer prioridades del 1 al 5.
+- Gestionar los siguientes estados:
+  - Pendiente.
+  - En progreso.
+  - En revisión.
+  - Bloqueada.
+  - Completada.
+- Clasificar tareas mediante categorías.
+- Añadir descripciones y notas.
+- Consultar resultados paginados.
+- Diferenciar las tareas consultadas según el rol del usuario.
 
 ### 👥 Gestión de empleados
-- Consulta de empleados.
-- Gestión de perfiles.
-- Asignación de tareas.
-- Restricción de operaciones según permisos.
 
-### 🗂️ Categorías
-- Consulta de categorías predefinidas.
-- Clasificación de tareas mediante categorías estáticas.
+- Consultar los perfiles de los empleados.
+- Obtener los usuarios disponibles para asignar tareas.
+- Utilizar los identificadores de perfil en las asignaciones.
+- Restringir la consulta de usuarios según los permisos del administrador.
 
-### ⚙️ Backend
-- API REST con Express.
-- Arquitectura modular.
-- Separación Controller / Service / Repository.
-- Validación mediante Zod.
-- Middleware de autenticación.
-- Gestión centralizada de errores.
-- Comunicación interna mediante EventEmitter.
+### 🗂️ Gestión de categorías
+
+- Consultar las categorías disponibles.
+- Utilizar categorías predefinidas para clasificar tareas.
+
+Las categorías son datos de referencia. No se crean ni modifican desde la aplicación.
 
 ## 🏗️ Arquitectura
 
-El backend utiliza una arquitectura por capas:
+El proyecto utiliza una arquitectura frontend/backend separada. El backend sigue una organización modular por funcionalidades y una separación de responsabilidades mediante capas.
+
+### Flujo de una petición
 
 ```text
-Request
-   │
-   ▼
-Router
-   │
-   ▼
-Middleware
-   │
-   ▼
-Controller
-   │
-   ▼
-Service
-   │
-   ▼
-Repository
-   │
-   ▼
-Database
+              HTTP Request
+                   │
+                   ▼
+                 Router
+                   │
+                   ▼
+                Middleware
+                   │
+                   ▼
+                Controller
+                   │
+                   ▼
+                 Service
+                   │
+                   ▼
+                Repository
+                   │
+                   ▼
+             Supabase / DB
+                   │
+                   ▼
+              HTTP Response
 ```
 
-Cada capa tiene responsabilidades diferenciadas:
+### Responsabilidades de cada capa
 
-- **Router:** define los endpoints.
-- **Middleware:** gestiona autenticación y validación.
-- **Controller:** gestiona las peticiones y respuestas HTTP.
-- **Service:** contiene la lógica de negocio.
-- **Repository:** encapsula el acceso a datos.
+- **Router:** define los endpoints y conecta las rutas con sus controladores.
+- **Middleware:** gestiona aspectos transversales como autenticación y validación.
+- **Controller:** recibe las peticiones HTTP, coordina la llamada al servicio y construye la respuesta.
+- **Service:** contiene las reglas de negocio y las decisiones de autorización.
+- **Repository:** encapsula las operaciones de acceso y persistencia de datos.
 
-Esta separación permite evolucionar la infraestructura de persistencia sin tener que reescribir la lógica de negocio de la aplicación.
+Esta separación permite mantener las reglas de negocio independientes de los detalles de comunicación HTTP y de persistencia.
+
+### Estructura del backend
+
+```text
+backend/
+├── src/
+│   ├── errors/
+│   │   └── httpErrorHandler.js
+│   │
+│   ├── infra/
+│   │   ├── database/
+│   │   │   └── supabaseClients.js
+│   │   └── env.js
+│   │
+│   ├── middlewares/
+│   │   └── authMiddleware.js
+│   │
+│   ├── modules/
+│   │   ├── auth/
+│   │   │   ├── authController.js
+│   │   │   ├── authRepository.js
+│   │   │   ├── authRoutes.js
+│   │   │   └── authService.js
+│   │   │
+│   │   ├── categories/
+│   │   │   ├── categoriesController.js
+│   │   │   ├── categoriesRepository.js
+│   │   │   ├── categoriesRoutes.js
+│   │   │   └── categoriesService.js
+│   │   │
+│   │   ├── tasks/
+│   │   │   ├── events/
+│   │   │   ├── middlewares/
+│   │   │   ├── taskController.js
+│   │   │   ├── taskRepository.js
+│   │   │   ├── taskRoutes.js
+│   │   │   └── taskService.js
+│   │   │
+│   │   └── users/
+│   │       ├── userController.js
+│   │       ├── userRepository.js
+│   │       ├── userRoutes.js
+│   │       └── userService.js
+│   │
+│   └── schemas/
+         ├── createTaskSchema.js
+         ├── deleteTasksSchema.js
+         ├── loginSchema.js
+         ├── querySchema.js
+│
+├── app.js
+├── server.js
+├── package.json
+└── pnpm-lock.yaml
+```
+
+Cada módulo agrupa los componentes relacionados con una funcionalidad concreta, evitando que toda la lógica de la aplicación termine concentrada en un único lugar.
+
+### Estructura del frontend
+
+El frontend está desarrollado con React y Vite. Se organiza separando páginas, componentes reutilizables, servicios, hooks y gestión del estado.
+
+```text
+frontend/
+├── src/
+├── package.json
+└── ...
+```
+
+## 🔐 Autenticación y autorización
+
+El sistema diferencia tres conceptos:
+
+**Autenticación**
+
+> ¿Quién eres?
+
+**Autorización**
+
+> ¿Qué puedes hacer?
+
+**Reglas de negocio**
+
+> ¿Qué puedes modificar concretamente?
+
+La autenticación se realiza mediante Supabase Auth. El backend valida el token recibido y obtiene el perfil asociado al usuario.
+
+Las decisiones de autorización se realizan en el servidor, evitando depender exclusivamente de las restricciones visuales del frontend.
+
+Entre las reglas implementadas se encuentran:
+
+- Los administradores pueden consultar el conjunto de tareas.
+- Los empleados consultan las tareas que tienen asignadas.
+- La actualización de tareas comprueba el rol y la asignación del usuario.
+- La consulta de usuarios está restringida al administrador.
+
+La persistencia utiliza PostgreSQL a través de Supabase. Las operaciones de acceso a datos se encapsulan en los repositorios.
+
+## ⚙️ Backend y procesamiento
+
+El backend está desarrollado con Node.js y Express y expone una API REST.
+
+Entre los aspectos técnicos implementados destacan:
+
+- Arquitectura modular por funcionalidades.
+- Separación Controller / Service / Repository.
+- Validación de datos mediante Zod.
+- Middleware de autenticación.
+- Gestión centralizada de errores.
+- Operaciones asíncronas con `async/await`.
+- Comunicación interna mediante eventos con `EventEmitter`.
+
+### Eventos internos
+
+El módulo de tareas utiliza `EventEmitter` para emitir el evento `createdTask` después de crear una tarea.
+
+Un listener independiente escucha el evento y registra la notificación correspondiente.
+
+Es una demostración sencilla de comunicación desacoplada entre componentes dentro del proceso de Node.js.
 
 ## 🧰 Stack tecnológico
 
-### Frontend
-- React
-- Vite
-- Tailwind CSS
-- JavaScript
-
-### Backend
-- Node.js
-- Express
-- JavaScript / ES Modules
-- Zod
-- EventEmitter
-
-### Persistencia y autenticación
-- Supabase Auth
-- PostgreSQL
-- Row Level Security (RLS)
-
-### Herramientas
-- Git
-- GitHub
-- pnpm
-- Nodemon
-
-## ☁️ Implementación académica en AWS
-
-Como parte del proyecto de despliegue de aplicaciones Node.js de la UNED, se está desarrollando una segunda implementación de Driving School SaaS utilizando una arquitectura serverless sobre AWS.
-
-Esta implementación permite estudiar y demostrar la integración de diferentes servicios cloud:
-
-| Servicio | Responsabilidad |
+| Área | Tecnologías |
 |---|---|
-| Amazon Cognito | Autenticación y gestión de identidades |
-| AWS Lambda | Ejecución del backend |
-| API Gateway | Exposición de la API REST |
-| Amazon DynamoDB | Persistencia de datos |
-| Amazon S3 | Alojamiento del frontend |
+| Frontend | React, Vite, Tailwind CSS |
+| Lenguaje | JavaScript, ES Modules |
+| Backend | Node.js, Express |
+| API | REST |
+| Validación | Zod |
+| Autenticación | Supabase Auth |
+| Base de datos | PostgreSQL |
+| Persistencia | Supabase |
+| Eventos | EventEmitter |
+| Gestor de paquetes | pnpm |
+| Control de versiones | Git y GitHub |
 
-Esta adaptación tiene carácter académico y permite comparar dos enfoques de infraestructura diferentes para una misma aplicación.
+## 📡 API REST
 
-La versión principal del proyecto seguirá utilizando Supabase y PostgreSQL.
-
-## 📦 Instalación
-
-Clona el repositorio:
-
-```bash
-git clone https://github.com/amamedev/driving-school-saas.git
-cd driving-school-saas
-```
-
-### Backend
-
-```bash
-cd backend
-pnpm install
-```
-
-Configura las variables de entorno de Supabase:
-
-```env
-PORT=5000
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-```
-
-Inicia el servidor:
-
-```bash
-pnpm dev
-```
-
-### Frontend
-
-```bash
-cd frontend
-pnpm install
-pnpm dev
-```
-
-Las credenciales y variables de entorno deben configurarse localmente y nunca publicarse en el repositorio.
-
-## 🌐 API REST
-
-Prefijo:
+La API utiliza el prefijo:
 
 ```text
 /saas-api/v1
@@ -178,80 +242,139 @@ Prefijo:
 | Método | Endpoint | Descripción |
 |---|---|---|
 | POST | `/auth/login` | Iniciar sesión |
-| GET | `/auth/me` | Obtener usuario autenticado |
+| GET | `/auth/me` | Obtener el usuario autenticado |
 
 ### Tareas
 
+Las rutas de tareas requieren autenticación.
+
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/tasks` | Consultar tareas |
+| GET | `/tasks` | Consultar tareas paginadas |
 | GET | `/tasks/:id` | Consultar una tarea |
 | POST | `/tasks` | Crear una tarea |
 | PATCH | `/tasks/:id` | Modificar una tarea |
 | DELETE | `/tasks/:id` | Eliminar una tarea |
 | DELETE | `/tasks` | Eliminar varias tareas |
-| POST | `/tasks/delete` | Eliminación múltiple |
+| POST | `/tasks/delete` | Endpoint alternativo de eliminación múltiple |
 
 ### Usuarios
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/users` | Consultar usuarios |
+| GET | `/users` | Consultar los usuarios disponibles |
+
+La consulta está restringida al administrador.
 
 ### Categorías
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/categories` | Consultar categorías |
+| GET | `/categories` | Consultar las categorías disponibles |
 
-Las rutas protegidas requieren un token de autenticación mediante:
+Las rutas protegidas requieren un token de autenticación mediante la cabecera:
 
 ```http
 Authorization: Bearer <token>
 ```
 
+## 📦 Instalación y ejecución
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/amamedev/driving-school-saas.git
+cd driving-school-saas
+```
+
+### 2. Backend
+
+```bash
+cd backend
+pnpm install
+```
+
+Crear un archivo `.env` con las variables de entorno necesarias:
+
+```env
+PORT=5000
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+Iniciar el servidor:
+
+```bash
+pnpm dev
+```
+
+El backend utiliza Express y queda disponible en el puerto configurado.
+
+### 3. Frontend
+
+En otra terminal:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Configurar las variables de entorno necesarias para la conexión con los servicios externos, según la configuración del frontend.
+
+Las credenciales reales no deben incluirse en el repositorio.
+
 ## 🧪 Testing
 
 La incorporación de pruebas automatizadas forma parte de la evolución del proyecto.
 
-Se priorizarán:
-- Reglas de negocio.
+Se priorizarán especialmente:
+
+- Reglas de negocio de los servicios.
 - Validación de datos.
-- Autorización.
+- Autenticación y autorización.
 - Operaciones de persistencia.
-- Gestión de errores.
+- Casos de error y consistencia de datos.
+
+El objetivo es comprobar el comportamiento de las partes críticas de la aplicación y evitar regresiones a medida que evolucione.
 
 ## 🚀 Roadmap
 
 - [x] Arquitectura modular del backend.
 - [x] Separación Controller / Service / Repository.
-- [x] Autenticación y autorización mediante roles.
+- [x] Autenticación mediante Supabase Auth.
+- [x] Autorización basada en roles.
 - [x] CRUD de tareas.
-- [x] Asignación de tareas.
-- [x] Validación con Zod.
+- [x] Asignación de tareas a empleados.
+- [x] Validación de datos con Zod.
 - [x] Gestión centralizada de errores.
-- [x] Gestión de categorías.
-- [ ] Completar implementación serverless en AWS para la UNED.
+- [x] Gestión de categorías predefinidas.
+- [x] Paginación de resultados.
+- [ ] Completar y revisar las reglas de autorización de todas las operaciones.
 - [ ] Incorporar pruebas automatizadas.
-- [ ] Documentar las decisiones arquitectónicas y el despliegue.
+- [ ] Mejorar la documentación técnica.
+- [ ] Completar la experiencia de gestión de usuarios.
+- [ ] Despliegue de la aplicación.
+
+Las nuevas funcionalidades se incorporarán priorizando necesidades reales de negocio y evitando complejidad innecesaria.
 
 ## 🎯 Objetivo del proyecto
 
-Driving School SaaS busca aplicar buenas prácticas de desarrollo backend en una aplicación funcional, trabajando especialmente:
+Driving School SaaS es un proyecto práctico orientado a construir una aplicación funcional y aplicar conceptos de desarrollo backend en un contexto cercano a un producto real.
+
+El foco está especialmente puesto en:
 
 - Diseño de APIs REST.
 - Arquitectura modular y por capas.
 - Separación de responsabilidades.
 - Autenticación y autorización.
 - Validación de datos.
-- Seguridad.
 - Gestión de errores.
-- Persistencia.
+- Persistencia de datos.
+- Operaciones asíncronas.
 - Comunicación mediante eventos.
-- Testing.
-- Integración de servicios cloud.
-
-El proyecto también permite explorar distintas soluciones de infraestructura, manteniendo separadas la aplicación principal y sus implementaciones académicas.
+- Testing y mantenibilidad.
 
 ---
 

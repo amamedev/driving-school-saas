@@ -123,29 +123,6 @@ const ticketRepository = {
 
     return data;
   },
-
-  // Importar tasks
-  importTasks: async (processedTasks) => {
-    try {
-      const { data, error } = await adminClient
-        .from("tasks")
-        .insert(processedTasks)
-        .select();
-      return data;
-    } catch (error) {
-      throw new Error("Error al importar tareas: " + error.message);
-    }
-  },
-
-  // Exportar tasks
-  exportTasks: async () => {
-    try {
-      const { data, error } = await adminClient.from("tasks").select("*");
-      return data;
-    } catch (error) {
-      throw new Error("Error al exportar tareas: " + error.message);
-    }
-  },
 };
 
 export default ticketRepository;

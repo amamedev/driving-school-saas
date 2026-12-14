@@ -1,17 +1,15 @@
-import { adminClient } from "#infra/database/supabaseClients.js";
+import { ScanCommand } from "@aws-sdk/lib-dynamodb";
+import dynamoDB from "#infra/database/dynamoDBClient.js";
 
 const categoriesRepository = {
   getCategories: async () => {
-    // Lógica para obtener categorías
-    const { data, error } = await adminClient
-      .from("tasks_categories")
-      .select("id, title");
+    const command = new ScanCommand({
+      TableName: "categorias",
+    });
 
-    if (error) {
-      throw error;
-    }
+    const { Items } = await dynamoDB.send(command);
 
-    return data;
+    return Items || [];
   },
 };
 

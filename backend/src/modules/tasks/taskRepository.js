@@ -1,128 +1,160 @@
-/**
- * Respositorio para gestionar datos de base de datos (CRUD)
- */
+import {
+  PutCommand,
+  GetCommand,
+  ScanCommand,
+  QueryCommand,
+  UpdateCommand,
+  DeleteCommand,
+  BatchWriteCommand,
+} from "@aws-sdk/lib-dynamodb";
 
-import { adminClient } from "#infra/database/supabaseClients.js";
+import dynamoDB from "#infra/database/dynamoDBClient.js";
+import { config } from "#infra/env.js";
 import { HttpError } from "#errors/httpErrorHandler.js";
 
-/**
- * Objeto repositorio de tasks
- */
-const ticketRepository = {
-  // Añadir ticket a la base de datos
-  addTicket: async (newTask) => {
-    const { data, error } = await adminClient
-      .from("tasks")
-      .insert(newTask)
-      .select();
+const TABLE_NAME = config.DYNAMODB_TABLES.TASKS;
 
-    if (error) {
-      throw error;
-    }
-
-    return data;
-  },
-
-  // Obtener todos los tasks
-  getTasks: async (start, end) => {
-    const { data, error, count } = await adminClient
-      .from("tasks")
-      .select("*, profiles(name)", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(start, end - 1);
-
-    if (error) {
-      throw new HttpError(500, error.message);
-    }
-
-    return {
-      tasks: data,
-      total: count,
+const taskRepository = {
+  // Crear tarea
+  addTask: async (newTask) => {
+    const task = {
+      ...newTask,
+      id: crypto.randomUUID(),
+      created_at: new Date().toISOString(),
     };
-  },
 
-  // Obtener tasks por usuario
-  getTasksByUser: async (userId, start, end) => {
-    const { data, error, count } = await adminClient
-      .from("tasks")
-      .select("*", { count: "exact" })
-      .eq("assigned_to", userId)
-      .range(start, end - 1);
-
-    if (error) {
-      throw new HttpError(500, error.message);
+    if (task.assigned_to === null) {
+      delete task.assigned_to;
     }
 
-    return {
-      tasks: data,
-      total: count,
-    };
+    await dynamoDB.send(
+      new PutCommand({
+        TableName: TABLE_NAME,
+        Item: task,
+      }),
+    );
+
+    return task;
   },
 
-  // Obtener ticket por id
+  // Obtener todas las tareas
+  getTasks: async () => {
+    const { Items = [] } = await dynamoDB.send(
+      new ScanCommand({
+        TableName: TABLE_NAME,
+      }),
+    );
+
+    return Items;
+  },
+
+  // Obtener tareas asignadas a un usuario
+  getTasksByUser: async (userId) => {
+    const { Items = [] } = await dynamoDB.send(
+      new QueryCommand({
+        TableName: TABLE_NAME,
+        IndexName: "assigned_to-index",
+        KeyConditionExpression: "assigned_to = :userId",
+        ExpressionAttributeValues: {
+          ":userId": userId,
+        },
+      }),
+    );
+
+    return Items;
+  },
+
+  // Obtener tarea por ID
   getTaskByID: async (id) => {
-    try {
-      const { data, error } = await adminClient
-        .from("tasks")
-        .select("*")
-        .eq("id", id)
-        .single();
+    const { Item } = await dynamoDB.send(
+      new GetCommand({
+        TableName: TABLE_NAME,
+        Key: { id },
+      }),
+    );
 
-      if (error) {
-        throw new HttpError(500, error.message);
+    return Item ?? null;
+  },
+
+  // Actualizar tarea
+  patchTask: async (id, changes) => {
+    const fields = Object.keys(changes).filter(
+      (field) => changes[field] !== undefined,
+    );
+
+    if (fields.length === 0) {
+      throw new HttpError(400, "No hay campos para actualizar");
+    }
+
+    const updateExpression = fields
+      .map((field) => `#${field} = :${field}`)
+      .join(", ");
+
+    const expressionAttributeNames = Object.fromEntries(
+      fields.map((field) => [`#${field}`, field]),
+    );
+
+    const expressionAttributeValues = Object.fromEntries(
+      fields.map((field) => [`:${field}`, changes[field]]),
+    );
+
+    const { Attributes } = await dynamoDB.send(
+      new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: { id },
+        UpdateExpression: `SET ${updateExpression}`,
+        ExpressionAttributeNames: expressionAttributeNames,
+        ExpressionAttributeValues: expressionAttributeValues,
+        ConditionExpression: "attribute_exists(id)",
+        ReturnValues: "ALL_NEW",
+      }),
+    );
+
+    return Attributes;
+  },
+
+  // Eliminar varias tareas
+  deleteTasks: async (ids) => {
+    const deletedTasks = [];
+
+    for (let i = 0; i < ids.length; i += 25) {
+      const batch = ids.slice(i, i + 25);
+
+      const response = await dynamoDB.send(
+        new BatchWriteCommand({
+          RequestItems: {
+            [TABLE_NAME]: batch.map((id) => ({
+              DeleteRequest: {
+                Key: { id },
+              },
+            })),
+          },
+        }),
+      );
+
+      if (response.UnprocessedItems?.[TABLE_NAME]?.length) {
+        throw new HttpError(500, "No se pudieron eliminar todas las tareas");
       }
 
-      return data;
-    } catch (error) {
-      throw new Error("Error al obtener tarea: " + error.message);
-    }
-  },
-
-  // Actualizar ticket
-  patchTask: async (id, changes) => {
-    const { data, error } = await adminClient
-      .from("tasks")
-      .update(changes)
-      .eq("id", id)
-      .select("*, profiles(name)")
-      .single();
-
-    if (error) {
-      throw new HttpError(500, error.message);
+      deletedTasks.push(...batch);
     }
 
-    return data;
+    return deletedTasks;
   },
 
-  // Eliminar todos los tasks
-  deleteTasks: async (ids) => {
-    const { data, error } = await adminClient
-      .from("tasks")
-      .delete()
-      .in("id", ids)
-      .select();
-
-    if (error) {
-      throw new HttpError(500, error.message);
-    }
-
-    return data;
-  },
-
-  // Eliminar ticket por id
+  // Eliminar tarea por ID
   deleteTaskByID: async (id) => {
-    const { data, error } = await adminClient
-      .from("tasks")
-      .delete()
-      .eq("id", id)
-      .select();
+    const { Attributes } = await dynamoDB.send(
+      new DeleteCommand({
+        TableName: TABLE_NAME,
+        Key: { id },
+        ConditionExpression: "attribute_exists(id)",
+        ReturnValues: "ALL_OLD",
+      }),
+    );
 
-    if (error) {
-      throw error;
-    }
-
-    return data;
+    return Attributes ?? null;
   },
 };
 
-export default ticketRepository;
+export default taskRepository;

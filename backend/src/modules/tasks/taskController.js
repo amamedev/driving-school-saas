@@ -27,15 +27,16 @@ const taskController = {
   getTasks: async (req, res, next) => {
     try {
       const user = req.user;
-      const limit = req.validatedQuery.limit || 20;
-      const page = req.validatedQuery.page || 1;
-      const data = await taskService.getTasks(user, limit, page);
+      const tasks = await taskService.getTasks(user);
 
       res.status(200).json({
         message: "Tareas obtenidas",
         status: 200,
         success: true,
-        data: data,
+        data: {
+          tasks,
+          total: tasks.length,
+        },
       });
     } catch (error) {
       next(error);
@@ -88,7 +89,7 @@ const taskController = {
   // Eliminar todos los tickets
   deleteTasks: async (req, res, next) => {
     try {
-      const ids = req.validatedBody;
+      const ids = req.body;
       await taskService.deleteTasks(ids);
       res.status(200).json({
         status: 200,
@@ -104,7 +105,8 @@ const taskController = {
   deleteTaskByID: async (req, res, next) => {
     try {
       const id = req.params.id;
-      const deletedTask = await taskService.deleteTaskByID(id);
+      const currentUser = req.user;
+      const deletedTask = await taskService.deleteTaskByID(id, currentUser);
 
       res.status(200).json({
         status: 200,

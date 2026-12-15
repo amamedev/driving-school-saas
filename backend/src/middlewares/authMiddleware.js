@@ -1,48 +1,52 @@
-import { adminClient, authClient } from "#infra/database/supabaseClients.js";
-import { z } from "zod";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
+import userRepository from "../modules/users/userRepository.js";
+import { config } from "#infra/env.js";
+
+const verifier = CognitoJwtVerifier.create({
+  userPoolId: config.COGNITO_USER_POOL_ID,
+  tokenUse: "access",
+  clientId: config.COGNITO_CLIENT_ID,
+});
 
 const authMiddleware = async (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1];
+  try {
+    console.log(req.headers.authorization);
+    const authHeader = req.headers.authorization;
 
-  // Validación del token
-  const authSchema = z.object({
-    token: z.string().min(1),
-  });
-  const validateToken = authSchema.safeParse({ token });
+    if (!authHeader?.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "Acceso no autorizado",
+      });
+    }
 
-  if (!validateToken.success) {
-    return res.status(401).json({ message: "Acceso no autorizado" });
+    const token = authHeader.split(" ")[1];
+
+    const payload = await verifier.verify(token);
+
+    const user = await userRepository.getUserById(payload.sub);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Perfil de usuario no encontrado",
+      });
+    }
+
+    req.user = {
+      id: payload.sub,
+      email: user.email,
+      profileID: user.userId,
+      role: user.role,
+      name: user.name,
+    };
+
+    next();
+  } catch (error) {
+    console.error("Error de autenticación:", error.message);
+
+    return res.status(401).json({
+      message: "Acceso no autorizado",
+    });
   }
-
-  // Obtener usuario y claims del token de la base de datos
-  const { data, error } = await authClient.auth.getUser(token);
-
-  if (error) {
-    return res.status(401).json({ message: "Acceso no autorizado" });
-  }
-
-  // Obtener perfil del usuario
-  const { data: profile, error: profileError } = await adminClient
-    .from("profiles")
-    .select("id, name, role")
-    .eq("id", data.user.id)
-    .single();
-
-  // if (profileError) {
-  //   return res
-  //     .status(401)
-  //     .json({ message: "Acceso no autorizadodasdasd", status: 401 });
-  // }
-
-  req.user = {
-    id: data.user.id,
-    email: data.user.email,
-    profileID: profile.id,
-    role: profile.role,
-    name: profile.name,
-  };
-
-  next();
 };
 
 export default authMiddleware;

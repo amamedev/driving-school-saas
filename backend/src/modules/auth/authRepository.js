@@ -1,36 +1,61 @@
-import { adminClient, authClient } from "#infra/database/supabaseClients.js";
+import {
+  CognitoIdentityProviderClient,
+  InitiateAuthCommand,
+} from "@aws-sdk/client-cognito-identity-provider";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
+
+import { config } from "#infra/env.js";
+import userRepository from "#modules/users/userRepository.js";
+
+const cognito = new CognitoIdentityProviderClient({
+  region: config.AWS_REGION,
+});
+
+const idTokenVerifier = CognitoJwtVerifier.create({
+  userPoolId: config.COGNITO_USER_POOL_ID,
+  tokenUse: "id",
+  clientId: config.COGNITO_CLIENT_ID,
+});
 
 const authRepository = {
-  login: async (user) => {
-    try {
-      // Iniciar sesión con Supabase
-      const { data: authData, error: authError } =
-        await authClient.auth.signInWithPassword(user);
-      if (authError) {
-        throw authError;
-      }
+  login: async ({ email, password }) => {
+    const command = new InitiateAuthCommand({
+      AuthFlow: "USER_PASSWORD_AUTH",
+      ClientId: config.COGNITO_CLIENT_ID,
+      AuthParameters: {
+        USERNAME: email,
+        PASSWORD: password,
+      },
+    });
 
-      // Obtener perfil del usuario
-      const userID = authData.user.id;
-      const { data: profile, error: profileError } = await adminClient
-        .from("profiles")
-        .select("role, name")
-        .eq("id", userID)
-        .single();
+    const response = await cognito.send(command);
 
-      if (profileError) {
-        throw profileError;
-      }
+    const { AccessToken, IdToken, RefreshToken } =
+      response.AuthenticationResult ?? {};
 
-      const userData = {
-        authData,
-        profile,
-      };
-
-      return userData;
-    } catch (error) {
-      throw error;
+    if (!AccessToken || !IdToken) {
+      throw new Error("Cognito no ha devuelto los tokens de autenticación");
     }
+
+    // Verificamos el ID token y obtenemos la identidad del usuario.
+    const payload = await idTokenVerifier.verify(IdToken);
+
+    // Recuperamos su perfil almacenado en DynamoDB.
+    const profile = await userRepository.getUserById(payload.sub);
+
+    if (!profile) {
+      throw new Error("No se ha encontrado el perfil del usuario");
+    }
+
+    return {
+      accessToken: AccessToken,
+      refreshToken: RefreshToken,
+      user: {
+        id: payload.sub,
+        email: payload.email,
+      },
+      profile,
+    };
   },
 };
 

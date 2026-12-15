@@ -1,17 +1,17 @@
-import { adminClient } from "#infra/database/supabaseClients.js";
+import { GetCommand } from "@aws-sdk/lib-dynamodb";
+import dynamoDB from "#infra/database/dynamoDBClient.js";
+import { config } from "#infra/env.js";
 
 const userRepository = {
-  getUsers: async () => {
-    // Lógica para obtener usuarios
-    const { data, error } = await adminClient
-      .from("profiles")
-      .select("id, name");
+  getUserById: async (userId) => {
+    const { Item } = await dynamoDB.send(
+      new GetCommand({
+        TableName: config.DYNAMODB_TABLES.USERS,
+        Key: { userId },
+      }),
+    );
 
-    if (error) {
-      throw error;
-    }
-
-    return data;
+    return Item ?? null;
   },
 };
 

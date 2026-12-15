@@ -3,28 +3,22 @@ import { HttpError } from "#errors/httpErrorHandler.js";
 
 const authService = {
   login: async (user) => {
-    // Lógica de autenticación
     const login = await authRepository.login(user);
 
     if (!login) {
-      throw new HttpError(
-        500,
-        "Hubo un error al intentar iniciar sesión, por favor intentalo de nuevo",
-      );
+      throw new HttpError(500, "Hubo un error al intentar iniciar sesión");
     }
 
-    const userDto = {
-      message: `Bienvenido ${login.authData.user.email}`,
-      token: login.authData.session.access_token,
+    return {
+      message: `Bienvenido ${login.user.email}`,
+      token: login.accessToken,
       user: {
-        id: login.authData.user.id,
-        email: login.authData.user.email,
+        id: login.user.id,
+        email: login.user.email,
         role: login.profile.role,
         name: login.profile.name,
       },
     };
-
-    return userDto;
   },
 };
 

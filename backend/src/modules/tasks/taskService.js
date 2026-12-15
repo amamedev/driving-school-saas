@@ -10,7 +10,7 @@ const ticketService = {
   // Lógica para crear un ticket
   createTask: async (task) => {
     // Guardar en base de datos
-    const createdTask = await taskRepository.addTicket(task);
+    const createdTask = await taskRepository.addTask(task);
 
     if (!createdTask) {
       throw new HttpError(500, "Error al crear la tarea");
@@ -23,36 +23,12 @@ const ticketService = {
   },
 
   // Lógica para obtener todos los tickets
-  getTasks: async (user, limit, page) => {
-    const start = (page - 1) * limit;
-    const end = start + limit;
-
+  getTasks: async (user) => {
     if (user && user.role !== "admin") {
-      const { tasks, total } = await taskRepository.getTasksByUser(
-        user.id,
-        start,
-        end,
-      );
-      return {
-        tasks: tasks,
-        pagination: {
-          page: page,
-          limit: limit,
-          total: total,
-        },
-      };
+      return taskRepository.getTasksByUser(user.profileID);
     }
 
-    const { tasks, total } = await taskRepository.getTasks(start, end);
-
-    return {
-      tasks: tasks,
-      pagination: {
-        page: page,
-        limit: limit,
-        total: total,
-      },
-    };
+    return taskRepository.getTasks();
   },
 
   // Lógica paraa obtener un ticket por su id
@@ -107,7 +83,11 @@ const ticketService = {
   },
 
   // Lógica para eliminar un ticket por su id
-  deleteTaskByID: async (id) => {
+  deleteTaskByID: async (id, currentUser) => {
+    if (currentUser.role !== "admin") {
+      throw new HttpError(403, "No tienes permiso para eliminar esta tarea");
+    }
+
     const task = await taskRepository.deleteTaskByID(id);
     if (!task) {
       throw new HttpError(404, "Tarea no encontrada");

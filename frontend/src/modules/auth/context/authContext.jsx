@@ -78,6 +78,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    toast.success("Has cerrado sesión correctamente");
     setCurrentUser(null);
     setToken(null);
     setLoading(false);

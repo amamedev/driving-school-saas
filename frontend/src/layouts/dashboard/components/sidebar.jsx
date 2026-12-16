@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, CheckSquare, UserPlus } from "lucide-react";
+import { Home, CheckSquare, UserPlus, LogOut } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,7 @@ import useAuth from "../../../modules/auth/hooks/useAuth";
 import usersService from "../../../modules/users/services/users.service";
 
 const Sidebar = () => {
-  const { token, currentUser } = useAuth();
+  const { token, currentUser, logout } = useAuth();
 
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
 
@@ -87,6 +87,14 @@ const Sidebar = () => {
           </button>
         )}
       </nav>
+
+      <button
+        onClick={logout}
+        className="flex items-center gap-3 px-3 py-2 rounded-lg text-[var(--bg)] hover:text-[var(--accent)] cursor-pointer"
+      >
+        <LogOut size={22} />
+        Cerrar sesión
+      </button>
     </aside>
   );
 };

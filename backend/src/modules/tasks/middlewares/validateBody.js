@@ -6,8 +6,6 @@ const validateBody = (schema) => (req, res, next) => {
     req.validatedBody = validatedBody;
     next();
   } catch (error) {
-    console.log(error);
-
     throw new HttpError(422, "Datos de la tarea no válidos");
   }
 };

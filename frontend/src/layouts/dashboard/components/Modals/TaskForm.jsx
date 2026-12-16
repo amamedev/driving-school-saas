@@ -48,6 +48,7 @@ const TaskForm = ({
       assigned_to: formData.assigned_to || null,
     };
 
+    console.log(newTask);
     try {
       const createTask = async () => {
         const create = tasksService.createTask(token, newTask);
@@ -60,7 +61,7 @@ const TaskForm = ({
         });
 
         const data = await create;
-        const createdTask = data.data.task[0];
+        const createdTask = data.data.task;
         // Cerrar modal y actualizar estado de la página de tareas
         onSuccess(createdTask);
         // Resetear el formulario
@@ -182,7 +183,7 @@ const TaskForm = ({
               <option value="">Sin asignar</option>
 
               {users?.map((user) => (
-                <option key={user.id} value={user.id}>
+                <option key={user.userId} value={user.userId}>
                   {user.name}
                 </option>
               ))}

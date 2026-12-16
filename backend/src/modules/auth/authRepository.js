@@ -1,6 +1,7 @@
 import {
   CognitoIdentityProviderClient,
   InitiateAuthCommand,
+  RespondToAuthChallengeCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 
@@ -30,6 +31,14 @@ const authRepository = {
 
     const response = await cognito.send(command);
 
+    if (response.ChallengeName === "NEW_PASSWORD_REQUIRED") {
+      return {
+        challengeName: response.ChallengeName,
+        session: response.Session,
+        username: email,
+      };
+    }
+
     const { AccessToken, IdToken, RefreshToken } =
       response.AuthenticationResult ?? {};
 
@@ -41,6 +50,45 @@ const authRepository = {
     const payload = await idTokenVerifier.verify(IdToken);
 
     // Recuperamos su perfil almacenado en DynamoDB.
+    const profile = await userRepository.getUserById(payload.sub);
+
+    if (!profile) {
+      throw new Error("No se ha encontrado el perfil del usuario");
+    }
+
+    return {
+      accessToken: AccessToken,
+      refreshToken: RefreshToken,
+      user: {
+        id: payload.sub,
+        email: payload.email,
+      },
+      profile,
+    };
+  },
+
+  completeNewPassword: async ({ username, newPassword, session }) => {
+    const command = new RespondToAuthChallengeCommand({
+      ClientId: config.COGNITO_CLIENT_ID,
+      ChallengeName: "NEW_PASSWORD_REQUIRED",
+      Session: session,
+      ChallengeResponses: {
+        USERNAME: username,
+        NEW_PASSWORD: newPassword,
+      },
+    });
+
+    const response = await cognito.send(command);
+
+    const { AccessToken, IdToken, RefreshToken } =
+      response.AuthenticationResult ?? {};
+
+    if (!AccessToken || !IdToken) {
+      throw new Error("No se pudieron obtener los tokens de autenticación");
+    }
+
+    // Verificar identidad y recuperar perfil
+    const payload = await idTokenVerifier.verify(IdToken);
     const profile = await userRepository.getUserById(payload.sub);
 
     if (!profile) {

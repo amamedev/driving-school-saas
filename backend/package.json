@@ -2,7 +2,7 @@
   "name": "driving-school-saas",
   "version": "1.0.0",
   "description": "Sistema SaaS para gestión interna de Autoescuela",
-  "main": "server.js",
+  "main": "lambda.js",
   "type": "module",
   "imports": {
     "#*": "./src/*"

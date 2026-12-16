@@ -12,6 +12,7 @@ import categoriesRouter from "#modules/categories/categoriesRoutes.js";
 // Middleware
 import cors from "cors";
 
+// Inicialización de la aplicación
 const app = express();
 
 // Configuración de middleware

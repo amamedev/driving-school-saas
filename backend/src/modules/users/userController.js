@@ -18,6 +18,24 @@ const userController = {
       next(error);
     }
   },
+
+  signup: async (req, res, next) => {
+    try {
+      const userData = req.validatedBody;
+      const currentUser = req.user;
+      const user = await userService.signup(userData, currentUser);
+      res.status(201).json({
+        message: "Usuario creado",
+        status: 201,
+        success: true,
+        data: {
+          user: user,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 export default userController;

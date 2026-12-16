@@ -10,7 +10,6 @@ const verifier = CognitoJwtVerifier.create({
 
 const authMiddleware = async (req, res, next) => {
   try {
-    console.log(req.headers.authorization);
     const authHeader = req.headers.authorization;
 
     if (!authHeader?.startsWith("Bearer ")) {

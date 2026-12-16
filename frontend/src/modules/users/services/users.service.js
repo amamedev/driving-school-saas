@@ -19,6 +19,27 @@ const usersService = {
 
     return data;
   },
+
+  signup: async (userData, token) => {
+    const response = await fetch(`${API_URL}/users/signup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(userData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const error = new Error(data.message || "Error al crear el usuario");
+      error.status = response.status;
+      throw error;
+    }
+
+    return data;
+  },
 };
 
 export default usersService;

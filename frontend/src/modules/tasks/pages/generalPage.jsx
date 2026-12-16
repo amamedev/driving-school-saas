@@ -1,6 +1,9 @@
 import Card from "../components/Card";
+import useAuth from "../../auth/hooks/useAuth";
 
 const GeneralPage = () => {
+  const { token, currentUser, logout } = useAuth();
+
   return (
     <div className="space-y-6 w-full">
       {/* =========================
@@ -20,7 +23,7 @@ const GeneralPage = () => {
             CARD: FECHA Y HORA ACTUAL
             ========================= */}
         <Card
-          title="Ahora"
+          title={`Bienvenid@ ${currentUser?.name}`}
           content={
             <div className="text-left space-y-2">
               <p className="text-sm text-gray-600">

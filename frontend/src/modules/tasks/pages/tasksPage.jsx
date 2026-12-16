@@ -371,6 +371,15 @@ const TasksPage = () => {
               </tr>
             </thead>
 
+            {loading && (
+              <tbody className="divide-y divide-zinc-100">
+                <tr>
+                  <td colSpan="7" className="px-6 py-4 text-center">
+                    Cargando...
+                  </td>
+                </tr>
+              </tbody>
+            )}
             <tbody className="divide-y divide-zinc-100">
               {tasks.map((task) => (
                 <tr
@@ -489,7 +498,12 @@ const TasksPage = () => {
                   </td>
 
                   <td className="px-6 py-4 text-sm text-zinc-600">
-                    {task.profiles?.name || "Sin asignar"}
+                    {users.length > 0
+                      ? users.find((user) => user.userId === task.assigned_to)
+                          ?.name
+                      : currentUser
+                        ? currentUser.name
+                        : "Sin asignar"}
                   </td>
 
                   <td className="px-6 py-4 text-sm text-zinc-600">

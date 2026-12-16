@@ -35,6 +35,26 @@ const authService = {
 
     return data;
   },
+
+  changePassword: async (credentials) => {
+    const response = await fetch(`${API_URL}/auth/change-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const error = new Error(data.message || "Error al cambiar la contraseña");
+      error.status = response.status;
+      throw error;
+    }
+
+    return data;
+  },
 };
 
 export default authService;

@@ -45,10 +45,9 @@ const TaskForm = ({
     const newTask = {
       ...formData,
       category_id: formData.category_id || null,
-      assigned_to: formData.assigned_to || null,
+      assigned_to: currentUser?.id || null,
     };
 
-    console.log(newTask);
     try {
       const createTask = async () => {
         const create = tasksService.createTask(token, newTask);

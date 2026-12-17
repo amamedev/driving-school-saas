@@ -319,12 +319,14 @@ const TasksPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            className="rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600"
-            onClick={() => setDeleteSelectedTasks(true)}
-          >
-            Eliminar seleccionadas
-          </button>
+          {currentUser?.role === "admin" && (
+            <button
+              className="rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600"
+              onClick={() => setDeleteSelectedTasks(true)}
+            >
+              Eliminar seleccionadas
+            </button>
+          )}
 
           <button
             onClick={() => setIsCreateModalOpen(true)}

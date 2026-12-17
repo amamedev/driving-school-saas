@@ -49,7 +49,10 @@ const ticketService = {
     }
 
     // Si el usuario no es el asignado y no es admin, denegar
-    if (currentTask.assigned_to !== currentUser.profileID) {
+    if (
+      currentUser.role !== "admin" ||
+      currentTask.assigned_to !== currentUser.profileID
+    ) {
       throw new HttpError(403, "No tienes permiso para actualizar esta tarea");
     }
 

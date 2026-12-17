@@ -49,10 +49,7 @@ const ticketService = {
     }
 
     // Si el usuario no es el asignado y no es admin, denegar
-    if (
-      currentUser.role !== "admin" &&
-      currentTask.assigned_to !== currentUser.profileID
-    ) {
+    if (currentTask.assigned_to !== currentUser.profileID) {
       throw new HttpError(403, "No tienes permiso para actualizar esta tarea");
     }
 
@@ -74,7 +71,11 @@ const ticketService = {
   },
 
   // Lógica para eliminar todos los tickets
-  deleteTasks: async (ids) => {
+  deleteTasks: async (ids, currentUser) => {
+    if (currentUser.role !== "admin") {
+      throw new HttpError(403, "No tienes permiso para eliminar estas tareas");
+    }
+
     const tasks = await taskRepository.deleteTasks(ids);
     if (!tasks) {
       throw new HttpError(404, "No se encontraron tareas para eliminar");

@@ -90,7 +90,8 @@ const taskController = {
   deleteTasks: async (req, res, next) => {
     try {
       const ids = req.body;
-      await taskService.deleteTasks(ids);
+      const currentUser = req.user;
+      await taskService.deleteTasks(ids, currentUser);
       res.status(200).json({
         status: 200,
         message: "Se han eliminado todas las tareas",
